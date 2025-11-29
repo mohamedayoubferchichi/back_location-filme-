@@ -1,0 +1,104 @@
+﻿================================================================================
+    COMMENT DÉMARRER LE BACKEND - SOLUTION AU PROBLÈME
+================================================================================
+
+PROBLÈME: Le serveur s'arrête automatiquement
+SOLUTION: Démarrer MongoDB AVANT le backend
+
+═══════════════════════════════════════════════════════════════════════════════
+MÉTHODE LA PLUS SIMPLE (RECOMMANDÉE)
+═══════════════════════════════════════════════════════════════════════════════
+
+Double-cliquez sur: START.bat
+
+Ce script:
+- ✅ Vérifie si MongoDB est démarré
+- ✅ Démarre MongoDB automatiquement si nécessaire
+- ✅ Démarre le backend
+- ✅ Affiche des messages clairs en cas d'erreur
+
+
+═══════════════════════════════════════════════════════════════════════════════
+MÉTHODE MANUELLE (2 ÉTAPES)
+═══════════════════════════════════════════════════════════════════════════════
+
+ÉTAPE 1: Démarrer MongoDB
+-------------------------
+Ouvrez un terminal et tapez:
+
+   net start MongoDB
+
+Vérifier que MongoDB fonctionne:
+   mongosh
+   (Tapez "exit" pour quitter)
+
+
+ÉTAPE 2: Démarrer le Backend
+----------------------------
+Dans un autre terminal:
+
+   cd backend-Films
+   START.bat
+
+Ou:
+   RUN.bat
+   start-backend.bat
+   .\mvnw.cmd spring-boot:run
+
+
+═══════════════════════════════════════════════════════════════════════════════
+VÉRIFICATIONS RAPIDES
+═══════════════════════════════════════════════════════════════════════════════
+
+MongoDB démarré?
+   netstat -an | findstr ":27017"
+   (Doit afficher une ligne)
+
+Port 3001 libre?
+   netstat -an | findstr ":3001"
+   (Ne doit rien afficher)
+
+Java installé?
+   java -version
+   (Doit afficher Java 17 ou supérieur)
+
+
+═══════════════════════════════════════════════════════════════════════════════
+ACCÈS À L'APPLICATION
+═══════════════════════════════════════════════════════════════════════════════
+
+Une fois démarré, ouvrez dans votre navigateur:
+
+   http://localhost:3001/swagger-ui.html
+
+Ou testez l'API:
+   http://localhost:3001/api/Films
+
+
+═══════════════════════════════════════════════════════════════════════════════
+ARRÊTER LE BACKEND
+═══════════════════════════════════════════════════════════════════════════════
+
+Dans la fenêtre du backend, appuyez sur:
+   Ctrl + C
+
+
+═══════════════════════════════════════════════════════════════════════════════
+SI LE BACKEND S'ARRÊTE ENCORE
+═══════════════════════════════════════════════════════════════════════════════
+
+1. Lisez les messages d'erreur dans la console
+2. Vérifiez que MongoDB est démarré: net start MongoDB
+3. Vérifiez que le port 3001 est libre
+4. Redémarrez avec: START.bat
+
+
+═══════════════════════════════════════════════════════════════════════════════
+COMPTE ADMIN PAR DÉFAUT
+═══════════════════════════════════════════════════════════════════════════════
+
+Nom: admin
+Mot de passe: admin123
+
+URL: http://localhost:3001/api/auth/admin/login
+

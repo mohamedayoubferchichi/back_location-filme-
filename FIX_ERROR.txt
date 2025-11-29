@@ -1,0 +1,174 @@
+﻿================================================================================
+    SOLUTION À L'ERREUR: BUILD FAILURE - Process terminated with exit code: 1
+================================================================================
+
+PROBLÈME:
+---------
+L'application Spring Boot s'arrête avec l'erreur:
+   "Process terminated with exit code: 1"
+   "at locationfilmsApplication.main(locationfilmsApplication.java:25)"
+
+CAUSE:
+------
+MongoDB n'est pas démarré. Spring Boot essaie de se connecter à MongoDB au 
+démarrage, et si MongoDB n'est pas disponible, l'application s'arrête avec 
+une erreur.
+
+SOLUTION RAPIDE:
+----------------
+
+1. Démarrer MongoDB:
+   net start MongoDB
+
+2. Vérifier que MongoDB fonctionne:
+   mongosh
+   (Tapez "exit" pour quitter)
+
+3. Redémarrer le backend:
+   START.bat
+   ou
+   .\mvnw.cmd spring-boot:run
+
+
+SOLUTION DÉTAILLÉE:
+-------------------
+
+ÉTAPE 1: Vérifier que MongoDB est installé
+-------------------------------------------
+   mongod --version
+   mongosh --version
+
+Si MongoDB n'est pas installé:
+   1. Téléchargez depuis: https://www.mongodb.com/try/download/community
+   2. Installez MongoDB
+   3. Cochez "Install MongoDB as a Service"
+
+
+ÉTAPE 2: Démarrer MongoDB
+--------------------------
+Option A - Service Windows (Recommandé):
+   net start MongoDB
+
+Option B - Ligne de commande:
+   mongod --dbpath "C:\data\db"
+   (Gardez cette fenêtre ouverte!)
+
+
+ÉTAPE 3: Vérifier que MongoDB fonctionne
+----------------------------------------
+   mongosh
+
+Si vous voyez le prompt MongoDB, c'est bon!
+Tapez "exit" pour quitter.
+
+
+ÉTAPE 4: Démarrer le Backend
+------------------------------
+   cd backend-Films
+   START.bat
+
+Ou:
+   RUN.bat
+   start-backend.bat
+   .\mvnw.cmd spring-boot:run
+
+
+VÉRIFICATIONS:
+--------------
+
+1. MongoDB est démarré?
+   netstat -an | findstr ":27017"
+   (Doit afficher une ligne)
+
+2. Port 3001 est libre?
+   netstat -an | findstr ":3001"
+   (Ne doit rien afficher)
+
+3. Java est installé?
+   java -version
+   (Doit afficher Java 17 ou supérieur)
+
+
+MESSAGES D'ERREUR AMÉLIORÉS:
+-----------------------------
+
+Maintenant, si le backend s'arrête, vous verrez des messages clairs:
+
+   ❌ ERREUR: MongoDB n'est pas disponible!
+   
+   SOLUTION RAPIDE:
+   1. Ouvrez un NOUVEAU terminal (CMD ou PowerShell)
+   2. Démarrer MongoDB: net start MongoDB
+   3. Redémarrer cette application
+
+
+SCRIPTS DISPONIBLES:
+--------------------
+
+START.bat          - Démarre MongoDB + Backend (RECOMMANDÉ)
+RUN.bat            - Démarre le backend (vérifie MongoDB)
+start-backend.bat  - Script amélioré avec vérifications
+
+
+WORKFLOW RECOMMANDÉ:
+--------------------
+
+Terminal 1 - MongoDB:
+   net start MongoDB
+   (Ou: mongod --dbpath "C:\data\db")
+   (Gardez cette fenêtre ouverte)
+
+Terminal 2 - Backend:
+   cd backend-Films
+   START.bat
+   (Le backend reste actif dans cette fenêtre)
+
+
+SI LE PROBLÈME PERSISTE:
+------------------------
+
+1. Vérifiez les logs complets:
+   .\mvnw.cmd spring-boot:run -X
+
+2. Vérifiez que MongoDB fonctionne:
+   mongosh
+   show dbs
+
+3. Vérifiez la configuration:
+   Vérifiez application.properties:
+   spring.data.mongodb.uri=mongodb://localhost:27017/locationfilms
+
+4. Nettoyez et recompilez:
+   .\mvnw.cmd clean install
+   .\mvnw.cmd spring-boot:run
+
+
+ERREURS COURANTES:
+------------------
+
+Erreur: "MongoDB service not found"
+Solution: MongoDB n'est pas installé comme service
+   mongod --dbpath "C:\data\db"
+
+Erreur: "Port 27017 already in use"
+Solution: MongoDB est déjà démarré, c'est bon!
+
+Erreur: "Port 3001 already in use"
+Solution: Un autre processus utilise le port
+   netstat -ano | findstr ":3001"
+   taskkill /PID <PID> /F
+
+Erreur: "JAVA_HOME not found"
+Solution: Configurez JAVA_HOME
+   setx JAVA_HOME "C:\Program Files\Java\jdk-17"
+   (Redémarrez le terminal)
+
+
+CONTACT:
+--------
+
+Si le problème persiste après avoir suivi ces étapes:
+1. Vérifiez les logs d'erreur complets
+2. Vérifiez que MongoDB est bien installé et fonctionne
+3. Vérifiez la configuration dans application.properties
+

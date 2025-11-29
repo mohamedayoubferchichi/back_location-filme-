@@ -1,0 +1,99 @@
+﻿================================================================================
+    COMMANDES SIMPLES POUR DÉMARRER LE BACKEND
+================================================================================
+
+═══════════════════════════════════════════════════════════════════════════════
+MÉTHODE LA PLUS SIMPLE (RECOMMANDÉE)
+═══════════════════════════════════════════════════════════════════════════════
+
+1. Démarrer MongoDB:
+   net start MongoDB
+
+2. Démarrer le backend:
+   RUN.bat
+   
+   (Ou double-cliquez sur RUN.bat dans l'explorateur Windows)
+
+
+═══════════════════════════════════════════════════════════════════════════════
+COMMANDES DÉTAILLÉES
+═══════════════════════════════════════════════════════════════════════════════
+
+ÉTAPE 1: Démarrer MongoDB
+-------------------------
+net start MongoDB
+
+Vérifier que MongoDB fonctionne:
+mongosh
+(Tapez "exit" pour quitter)
+
+
+ÉTAPE 2: Démarrer le Backend
+-----------------------------
+Option A - Script simple:
+RUN.bat
+
+Option B - Script amélioré:
+start-backend.bat
+
+Option C - Maven direct:
+.\mvnw.cmd spring-boot:run
+
+
+═══════════════════════════════════════════════════════════════════════════════
+VÉRIFICATIONS RAPIDES
+═══════════════════════════════════════════════════════════════════════════════
+
+MongoDB démarré?
+netstat -an | findstr ":27017"
+
+Port 3001 libre?
+netstat -an | findstr ":3001"
+
+Java installé?
+java -version
+
+
+═══════════════════════════════════════════════════════════════════════════════
+ACCÈS À L'APPLICATION
+═══════════════════════════════════════════════════════════════════════════════
+
+Une fois démarré, ouvrez dans votre navigateur:
+
+http://localhost:3001/swagger-ui.html
+
+Ou testez l'API:
+http://localhost:3001/api/Films
+
+
+═══════════════════════════════════════════════════════════════════════════════
+ARRÊTER LE BACKEND
+═══════════════════════════════════════════════════════════════════════════════
+
+Dans la fenêtre du backend, appuyez sur:
+Ctrl + C
+
+
+═══════════════════════════════════════════════════════════════════════════════
+PROBLÈMES?
+═══════════════════════════════════════════════════════════════════════════════
+
+Le backend s'arrête?
+→ Vérifiez que MongoDB est démarré: net start MongoDB
+
+Port 3001 déjà utilisé?
+→ Fermez l'application qui utilise le port
+
+Erreur Java?
+→ Installez Java 17 ou configurez JAVA_HOME
+
+
+═══════════════════════════════════════════════════════════════════════════════
+COMPTE ADMIN
+═══════════════════════════════════════════════════════════════════════════════
+
+Nom: admin
+Mot de passe: admin123
+
+URL: http://localhost:3001/api/auth/admin/login
+

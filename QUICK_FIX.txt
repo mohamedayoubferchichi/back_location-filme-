@@ -1,0 +1,32 @@
+﻿================================================================================
+  RÉSOLUTION RAPIDE DES ERREURS ECLIPSE - GUIDE ULTRA-RAPIDE
+================================================================================
+
+PROBLÈME : Eclipse ne reconnaît pas les getters/setters de Lombok
+
+SOLUTION EN 3 ÉTAPES :
+----------------------
+
+1. INSTALLER LOMBOK
+   - Téléchargez : https://projectlombok.org/download (lombok.jar)
+   - Double-cliquez sur lombok.jar
+   - Cochez votre Eclipse
+   - Cliquez "Install / Update"
+   - Redémarrez Eclipse
+
+2. CONFIGURER LE PROJET
+   - Clic droit projet → Properties
+   - Java Compiler → Annotation Processing
+   - ✅ Enable annotation processing
+   - Apply and Close
+
+3. NETTOYER
+   - Project → Clean... → Sélectionnez le projet → Clean
+   - Clic droit projet → Maven → Update Project (Force Update)
+
+VOILÀ ! Les erreurs devraient disparaître.
+
+================================================================================
+Si ça ne fonctionne pas, voir FIX_ECLIPSE_ERRORS.md pour plus de détails
+================================================================================
+

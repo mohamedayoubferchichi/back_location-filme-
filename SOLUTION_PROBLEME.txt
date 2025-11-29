@@ -1,0 +1,127 @@
+﻿================================================================================
+    SOLUTION AU PROBLÈME: SERVEUR QUI S'ARRÊTE AUTOMATIQUEMENT
+================================================================================
+
+PROBLÈME:
+---------
+Le serveur Spring Boot démarre puis s'arrête automatiquement.
+
+CAUSE:
+------
+MongoDB n'est pas démarré. Spring Boot essaie de se connecter à MongoDB au 
+démarrage, et si MongoDB n'est pas disponible, l'application s'arrête.
+
+SOLUTION RAPIDE:
+----------------
+
+1. Démarrer MongoDB:
+   net start MongoDB
+
+2. Démarrer le backend:
+   START.bat
+   
+   (Ce script démarre MongoDB automatiquement si nécessaire)
+
+
+SOLUTION DÉTAILLÉE:
+-------------------
+
+ÉTAPE 1: Démarrer MongoDB
+-------------------------
+Ouvrez un terminal et exécutez:
+
+   net start MongoDB
+
+Si MongoDB n'est pas installé comme service:
+   mongod --dbpath "C:\data\db"
+   
+   (Gardez cette fenêtre ouverte!)
+
+Vérifier que MongoDB fonctionne:
+   mongosh
+   
+   (Tapez "exit" pour quitter)
+
+
+ÉTAPE 2: Démarrer le Backend
+----------------------------
+Dans un autre terminal:
+
+   cd backend-Films
+   START.bat
+
+Ou utilisez:
+   RUN.bat
+   start-backend.bat
+   .\mvnw.cmd spring-boot:run
+
+
+VÉRIFICATIONS:
+--------------
+
+1. MongoDB est démarré?
+   netstat -an | findstr ":27017"
+   (Doit afficher une ligne)
+
+2. Port 3001 est libre?
+   netstat -an | findstr ":3001"
+   (Ne doit rien afficher)
+
+3. Java est installé?
+   java -version
+   (Doit afficher Java 17 ou supérieur)
+
+
+MESSAGES D'ERREUR AMÉLIORÉS:
+-----------------------------
+
+Maintenant, si le backend s'arrête, vous verrez des messages clairs:
+
+   ❌ ERREUR: MongoDB n'est pas disponible!
+   
+   SOLUTION RAPIDE:
+   1. Ouvrez un NOUVEAU terminal
+   2. Démarrer MongoDB: net start MongoDB
+   3. Redémarrer cette application
+
+
+SCRIPTS DISPONIBLES:
+--------------------
+
+START.bat          - Démarre MongoDB + Backend (RECOMMANDÉ)
+RUN.bat            - Démarre le backend (vérifie MongoDB)
+start-backend.bat  - Script amélioré avec vérifications
+
+
+WORKFLOW RECOMMANDÉ:
+--------------------
+
+Terminal 1:
+   net start MongoDB
+   (Gardez cette fenêtre ouverte)
+
+Terminal 2:
+   cd backend-Films
+   START.bat
+   
+   (Le backend reste actif dans cette fenêtre)
+
+
+SI LE PROBLÈME PERSISTE:
+------------------------
+
+1. Vérifiez les logs dans la console
+2. Vérifiez que MongoDB fonctionne: mongosh
+3. Vérifiez que le port 3001 est libre
+4. Vérifiez que Java est installé: java -version
+5. Redémarrez votre ordinateur (parfois nécessaire)
+
+
+CONTACT:
+--------
+
+Si le problème persiste après avoir suivi ces étapes, vérifiez:
+- Les logs d'erreur dans la console
+- La configuration dans application.properties
+- Que MongoDB est bien installé et fonctionne
+

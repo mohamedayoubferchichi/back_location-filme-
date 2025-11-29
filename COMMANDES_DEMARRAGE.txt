@@ -1,0 +1,149 @@
+﻿================================================================================
+    COMMANDES POUR DÉMARRER LE BACKEND - LOCATION DE FilmS
+================================================================================
+
+═══════════════════════════════════════════════════════════════════════════════
+ÉTAPE 1 : DÉMARRER MONGODB (OBLIGATOIRE)
+═══════════════════════════════════════════════════════════════════════════════
+
+Option A - Service Windows (Recommandé):
+-----------------------------------------
+net start MongoDB
+
+Option B - Ligne de commande:
+-----------------------------
+mongod --dbpath "C:\data\db"
+
+⚠️ IMPORTANT: Gardez cette fenêtre ouverte !
+
+Vérifier que MongoDB fonctionne:
+---------------------------------
+mongosh
+
+Si vous voyez le prompt MongoDB, c'est bon ! Tapez "exit" pour quitter.
+
+
+═══════════════════════════════════════════════════════════════════════════════
+ÉTAPE 2 : DÉMARRER LE BACKEND
+═══════════════════════════════════════════════════════════════════════════════
+
+Option 1 - Script amélioré (Recommandé):
+-----------------------------------------
+start-backend.bat
+
+Ou en PowerShell:
+-----------------
+.\start-backend.ps1
+
+Option 2 - Scripts originaux:
+------------------------------
+start.bat
+
+Ou en PowerShell:
+-----------------
+.\start.ps1
+
+Option 3 - Maven Wrapper direct:
+---------------------------------
+.\mvnw.cmd spring-boot:run
+
+Option 4 - Maven installé:
+--------------------------
+mvn spring-boot:run
+
+
+═══════════════════════════════════════════════════════════════════════════════
+VÉRIFICATIONS AVANT DE DÉMARRER
+═══════════════════════════════════════════════════════════════════════════════
+
+1. Vérifier MongoDB:
+   netstat -an | findstr ":27017"
+   (Doit afficher une ligne si MongoDB est démarré)
+
+2. Vérifier le port 3001:
+   netstat -an | findstr ":3001"
+   (Ne doit rien afficher - le port doit être libre)
+
+3. Vérifier Java:
+   java -version
+   (Doit afficher Java 17 ou supérieur)
+
+
+═══════════════════════════════════════════════════════════════════════════════
+ACCÈS À L'APPLICATION
+═══════════════════════════════════════════════════════════════════════════════
+
+Une fois le backend démarré, accédez à:
+
+- API: http://localhost:3001
+- Swagger UI: http://localhost:3001/swagger-ui.html
+- Documentation API: http://localhost:3001/v3/api-docs
+- Test endpoint: http://localhost:3001/api/test
+
+
+═══════════════════════════════════════════════════════════════════════════════
+ARRÊTER LE BACKEND
+═══════════════════════════════════════════════════════════════════════════════
+
+Dans la fenêtre du backend, appuyez sur:
+Ctrl + C
+
+Attendez le message "Application shutdown"
+
+
+═══════════════════════════════════════════════════════════════════════════════
+PROBLÈMES COURANTS
+═══════════════════════════════════════════════════════════════════════════════
+
+Erreur: "MongoDB connection failed"
+Solution:
+  net start MongoDB
+  (Puis redémarrez le backend)
+
+Erreur: "Port 3001 already in use"
+Solution:
+  netstat -ano | findstr ":3001"
+  taskkill /PID <PID> /F
+  (Remplacez <PID> par le numéro trouvé)
+
+Erreur: "JAVA_HOME not found"
+Solution:
+  setx JAVA_HOME "C:\Program Files\Java\jdk-17"
+  (Redémarrez le terminal)
+
+
+═══════════════════════════════════════════════════════════════════════════════
+WORKFLOW COMPLET RECOMMANDÉ
+═══════════════════════════════════════════════════════════════════════════════
+
+Terminal 1 - MongoDB:
+--------------------
+cd backend-Films
+net start MongoDB
+(ou: mongod --dbpath "C:\data\db")
+
+Terminal 2 - Backend:
+---------------------
+cd backend-Films
+start-backend.bat
+
+Terminal 3 - Tests (optionnel):
+--------------------------------
+curl http://localhost:3001/api/Films
+(ou ouvrez http://localhost:3001/swagger-ui.html dans un navigateur)
+
+
+═══════════════════════════════════════════════════════════════════════════════
+COMPTE ADMIN PAR DÉFAUT
+═══════════════════════════════════════════════════════════════════════════════
+
+Nom d'utilisateur: admin
+Mot de passe: admin123
+
+URL de connexion: http://localhost:3001/api/auth/admin/login
+
+
+═══════════════════════════════════════════════════════════════════════════════
+FIN
+═══════════════════════════════════════════════════════════════════════════════
+

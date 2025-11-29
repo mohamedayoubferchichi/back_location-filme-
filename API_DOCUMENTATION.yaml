@@ -1,0 +1,900 @@
+﻿openapi: 3.0.3
+info:
+  title: Location Films API
+  version: 1.0.0
+  description: |
+    API REST pour le système de location de Films développé avec Spring Boot.
+    
+    Cette API permet de :
+    - Gérer l'authentification des utilisateurs (clients et administrateurs)
+    - Consulter et gérer les véhicules disponibles
+    - Créer et gérer les réservations
+    - Administrer les utilisateurs et réservations (pour les administrateurs)
+    
+    **Authentification** : La plupart des endpoints nécessitent un token JWT obtenu via `/api/auth/login` ou `/api/auth/admin/login`.
+    Le token doit être inclus dans l'en-tête `Authorization: Bearer <token>`.
+  contact:
+    name: Location Films Team
+    email: contact@locationfilms.com
+  license:
+    name: Apache 2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0.html
+
+servers:
+  - url: http://localhost:3001
+    description: Serveur de développement
+  - url: http://localhost:8080
+    description: Serveur de production (si configuré)
+
+tags:
+  - name: Authentification
+    description: Endpoints pour l'inscription et la connexion des utilisateurs
+  - name: Véhicules
+    description: Endpoints pour consulter et gérer les véhicules
+  - name: Réservations Utilisateur
+    description: Endpoints pour que les utilisateurs gèrent leurs réservations
+  - name: Réservations Admin
+    description: Endpoints pour que les administrateurs gèrent toutes les réservations
+  - name: Utilisateurs
+    description: Endpoints pour que les administrateurs gèrent les utilisateurs
+
+security:
+  - bearerAuth: []
+
+paths:
+  # ==================== AUTHENTIFICATION ====================
+  /api/auth/register:
+    post:
+      tags:
+        - Authentification
+      summary: Inscription d'un nouvel utilisateur
+      description: Crée un nouveau compte utilisateur avec le rôle "client"
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+            example:
+              nom: "jean_dupont"
+              password: "motdepasse123"
+              confirmPassword: "motdepasse123"
+              email: "jean.dupont@example.com"
+              prenom: "Jean"
+              telephone: "0123456789"
+              adresse: "123 Rue Example, Paris"
+      responses:
+        '201':
+          description: Utilisateur créé avec succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JwtResponse'
+        '400':
+          description: Erreur de validation ou utilisateur déjà existant
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/auth/login:
+    post:
+      tags:
+        - Authentification
+      summary: Connexion d'un utilisateur
+      description: Authentifie un utilisateur et retourne un token JWT
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            example:
+              nom: "jean_dupont"
+              password: "motdepasse123"
+      responses:
+        '200':
+          description: Connexion réussie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JwtResponse'
+        '401':
+          description: Identifiants invalides
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/auth/admin/login:
+    post:
+      tags:
+        - Authentification
+      summary: Connexion admin
+      description: Authentifie un administrateur et retourne un token JWT
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            example:
+              nom: "admin"
+              password: "admin123"
+      responses:
+        '200':
+          description: Connexion réussie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JwtResponse'
+        '401':
+          description: Identifiants invalides ou utilisateur n'est pas admin
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # ==================== VÉHICULES ====================
+  /api/Films:
+    get:
+      tags:
+        - Véhicules
+      summary: Liste tous les véhicules disponibles
+      description: |
+        Récupère la liste de tous les véhicules disponibles.
+        Optionnellement, peut filtrer les résultats avec le paramètre de requête `q`.
+      security: []
+      parameters:
+        - name: q
+          in: query
+          description: Terme de recherche pour filtrer les véhicules
+          required: false
+          schema:
+            type: string
+          example: "BMW"
+      responses:
+        '200':
+          description: Liste des véhicules
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FilmSummary'
+              example:
+                - id: "507f1f77bcf86cd799439011"
+                  nom: "BMW Série 3"
+                  prix: 89.99
+                  description: "Film de luxe avec toutes les options"
+                  image: "https://example.com/bmw.jpg"
+                - id: "507f1f77bcf86cd799439012"
+                  nom: "Mercedes Classe A"
+                  prix: 79.99
+                  description: "Compacte et élégante"
+                  image: "https://example.com/mercedes.jpg"
+
+  /api/admin/Films:
+    get:
+      tags:
+        - Véhicules
+      summary: Liste tous les véhicules (Admin)
+      description: Récupère la liste complète de tous les véhicules avec tous les détails
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Liste complète des véhicules
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Film'
+        '401':
+          description: Non authentifié
+        '403':
+          description: Accès refusé (nécessite le rôle ADMIN)
+
+    post:
+      tags:
+        - Véhicules
+      summary: Créer un nouveau véhicule (Admin)
+      description: Crée un nouveau véhicule dans le système
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Film'
+            example:
+              nom: "Audi A4"
+              description: "Berline premium avec intérieur cuir"
+              prix: 95.99
+              image: "https://example.com/audi.jpg"
+      responses:
+        '201':
+          description: Véhicule créé avec succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Film'
+        '400':
+          description: Erreur de validation
+        '401':
+          description: Non authentifié
+        '403':
+          description: Accès refusé (nécessite le rôle ADMIN)
+
+  /api/admin/Films/{id}:
+    put:
+      tags:
+        - Véhicules
+      summary: Mettre à jour un véhicule (Admin)
+      description: Met à jour les informations d'un véhicule existant
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID du véhicule
+          schema:
+            type: string
+          example: "507f1f77bcf86cd799439011"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Film'
+            example:
+              nom: "BMW Série 3 (Mise à jour)"
+              description: "Description mise à jour"
+              prix: 99.99
+              image: "https://example.com/bmw-updated.jpg"
+      responses:
+        '200':
+          description: Véhicule mis à jour avec succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Film'
+        '404':
+          description: Véhicule non trouvé
+        '401':
+          description: Non authentifié
+        '403':
+          description: Accès refusé (nécessite le rôle ADMIN)
+
+    delete:
+      tags:
+        - Véhicules
+      summary: Supprimer un véhicule (Admin)
+      description: Supprime un véhicule du système
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID du véhicule
+          schema:
+            type: string
+          example: "507f1f77bcf86cd799439011"
+      responses:
+        '200':
+          description: Véhicule supprimé avec succès
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Véhicule supprimé"
+        '404':
+          description: Véhicule non trouvé
+        '401':
+          description: Non authentifié
+        '403':
+          description: Accès refusé (nécessite le rôle ADMIN)
+
+  # ==================== RÉSERVATIONS UTILISATEUR ====================
+  /api/reservations/Film/{FilmId}:
+    post:
+      tags:
+        - Réservations Utilisateur
+      summary: Créer une nouvelle réservation
+      description: |
+        Crée une nouvelle réservation pour le véhicule spécifié.
+        L'utilisateur doit être authentifié avec un token JWT valide.
+        La réservation sera associée automatiquement à l'utilisateur connecté.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: FilmId
+          in: path
+          required: true
+          description: ID du véhicule à réserver
+          schema:
+            type: string
+          example: "507f1f77bcf86cd799439011"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReservationRequest'
+            example:
+              dateDebut: "2024-06-01"
+              dateFin: "2024-06-05"
+              prixTotal: 359.96
+              reduction: 0.0
+              remise: 0.0
+      responses:
+        '201':
+          description: Réservation créée avec succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservation'
+        '400':
+          description: Erreur de validation ou dates invalides
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Non authentifié
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/reservations/my-reservations:
+    get:
+      tags:
+        - Réservations Utilisateur
+      summary: Récupérer toutes les réservations de l'utilisateur connecté
+      description: |
+        Récupère toutes les réservations de l'utilisateur actuellement authentifié.
+        Nécessite un token JWT valide.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Liste des réservations de l'utilisateur
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Reservation'
+        '401':
+          description: Non authentifié
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/reservations/{id}:
+    get:
+      tags:
+        - Réservations Utilisateur
+      summary: Récupérer une réservation par ID
+      description: |
+        Récupère les détails d'une réservation spécifique.
+        L'utilisateur ne peut accéder qu'à ses propres réservations.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID de la réservation
+          schema:
+            type: string
+          example: "507f1f77bcf86cd799439011"
+      responses:
+        '200':
+          description: Détails de la réservation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservation'
+        '401':
+          description: Non authentifié
+        '403':
+          description: Accès refusé (réservation n'appartient pas à l'utilisateur)
+        '404':
+          description: Réservation non trouvée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # ==================== RÉSERVATIONS ADMIN ====================
+  /api/admin/reservations:
+    get:
+      tags:
+        - Réservations Admin
+      summary: Liste toutes les réservations (Admin)
+      description: Récupère toutes les réservations du système. Nécessite le rôle ADMIN.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Liste de toutes les réservations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Reservation'
+        '401':
+          description: Non authentifié
+        '403':
+          description: Accès refusé (nécessite le rôle ADMIN)
+
+  /api/admin/reservations/{id}:
+    put:
+      tags:
+        - Réservations Admin
+      summary: Mettre à jour le statut d'une réservation (Admin)
+      description: |
+        Met à jour le statut d'une réservation.
+        Les statuts possibles sont : `en_attente`, `confirmee`, `annulee`, `terminee`
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID de la réservation
+          schema:
+            type: string
+          example: "507f1f77bcf86cd799439011"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - statut
+              properties:
+                statut:
+                  type: string
+                  enum: [en_attente, confirmee, annulee, terminee]
+                  example: "confirmee"
+            example:
+              statut: "confirmee"
+      responses:
+        '200':
+          description: Statut mis à jour avec succès
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Statut mis à jour"
+                  reservation:
+                    $ref: '#/components/schemas/Reservation'
+        '400':
+          description: Erreur de validation (statut manquant ou invalide)
+        '404':
+          description: Réservation non trouvée
+        '401':
+          description: Non authentifié
+        '403':
+          description: Accès refusé (nécessite le rôle ADMIN)
+
+  # ==================== UTILISATEURS ADMIN ====================
+  /api/admin/users:
+    get:
+      tags:
+        - Utilisateurs
+      summary: Liste tous les utilisateurs (Admin)
+      description: Récupère la liste de tous les utilisateurs du système. Nécessite le rôle ADMIN.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Liste de tous les utilisateurs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserDto'
+        '401':
+          description: Non authentifié
+        '403':
+          description: Accès refusé (nécessite le rôle ADMIN)
+
+  /api/admin/users/{id}:
+    put:
+      tags:
+        - Utilisateurs
+      summary: Mettre à jour un utilisateur (Admin)
+      description: Met à jour les informations d'un utilisateur. Nécessite le rôle ADMIN.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID de l'utilisateur
+          schema:
+            type: string
+          example: "507f1f77bcf86cd799439011"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserDto'
+            example:
+              nom: "jean_dupont"
+              email: "jean.dupont@example.com"
+              prenom: "Jean"
+              telephone: "0123456789"
+              adresse: "123 Rue Example, Paris"
+              role: "client"
+      responses:
+        '200':
+          description: Utilisateur mis à jour avec succès
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Utilisateur mis à jour"
+                  user:
+                    $ref: '#/components/schemas/UserDto'
+        '404':
+          description: Utilisateur non trouvé
+        '401':
+          description: Non authentifié
+        '403':
+          description: Accès refusé (nécessite le rôle ADMIN)
+
+    delete:
+      tags:
+        - Utilisateurs
+      summary: Supprimer un utilisateur (Admin)
+      description: |
+        Supprime un utilisateur et toutes ses réservations associées.
+        Nécessite le rôle ADMIN.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID de l'utilisateur
+          schema:
+            type: string
+          example: "507f1f77bcf86cd799439011"
+      responses:
+        '200':
+          description: Utilisateur supprimé avec succès
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Utilisateur supprimé avec ses réservations"
+        '404':
+          description: Utilisateur non trouvé
+        '401':
+          description: Non authentifié
+        '403':
+          description: Accès refusé (nécessite le rôle ADMIN)
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        Entrez votre token JWT obtenu via `/api/auth/login` ou `/api/auth/admin/login`.
+        Format : `Bearer <token>`
+
+  schemas:
+    # ==================== REQUESTS ====================
+    LoginRequest:
+      type: object
+      required:
+        - nom
+        - password
+      properties:
+        nom:
+          type: string
+          description: Nom d'utilisateur
+          example: "jean_dupont"
+        password:
+          type: string
+          format: password
+          description: Mot de passe
+          example: "motdepasse123"
+
+    RegisterRequest:
+      type: object
+      required:
+        - nom
+        - password
+        - confirmPassword
+      properties:
+        nom:
+          type: string
+          minLength: 3
+          maxLength: 50
+          description: Nom d'utilisateur (unique)
+          example: "jean_dupont"
+        password:
+          type: string
+          format: password
+          minLength: 6
+          description: Mot de passe (minimum 6 caractères)
+          example: "motdepasse123"
+        confirmPassword:
+          type: string
+          format: password
+          description: Confirmation du mot de passe
+          example: "motdepasse123"
+        email:
+          type: string
+          format: email
+          description: Adresse email (optionnelle)
+          example: "jean.dupont@example.com"
+        prenom:
+          type: string
+          description: Prénom (optionnel)
+          example: "Jean"
+        telephone:
+          type: string
+          description: Numéro de téléphone (optionnel)
+          example: "0123456789"
+        adresse:
+          type: string
+          description: Adresse (optionnelle)
+          example: "123 Rue Example, Paris"
+
+    ReservationRequest:
+      type: object
+      required:
+        - dateDebut
+        - dateFin
+        - prixTotal
+      properties:
+        dateDebut:
+          type: string
+          format: date
+          description: Date de début de la réservation
+          example: "2024-06-01"
+        dateFin:
+          type: string
+          format: date
+          description: Date de fin de la réservation
+          example: "2024-06-05"
+        prixTotal:
+          type: number
+          format: double
+          minimum: 0
+          description: Prix total de la réservation
+          example: 359.96
+        reduction:
+          type: number
+          format: double
+          default: 0.0
+          description: Réduction appliquée (optionnel)
+          example: 0.0
+        remise:
+          type: number
+          format: double
+          default: 0.0
+          description: Remise appliquée (optionnel)
+          example: 0.0
+
+    # ==================== RESPONSES ====================
+    JwtResponse:
+      type: object
+      properties:
+        token:
+          type: string
+          description: Token JWT pour l'authentification
+          example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+        type:
+          type: string
+          default: "Bearer"
+          description: Type de token
+          example: "Bearer"
+        user:
+          $ref: '#/components/schemas/UserDto'
+
+    UserDto:
+      type: object
+      properties:
+        id:
+          type: string
+          description: ID unique de l'utilisateur
+          example: "507f1f77bcf86cd799439011"
+        nom:
+          type: string
+          description: Nom d'utilisateur
+          example: "jean_dupont"
+        email:
+          type: string
+          format: email
+          description: Adresse email
+          example: "jean.dupont@example.com"
+        prenom:
+          type: string
+          description: Prénom
+          example: "Jean"
+        telephone:
+          type: string
+          description: Numéro de téléphone
+          example: "0123456789"
+        adresse:
+          type: string
+          description: Adresse
+          example: "123 Rue Example, Paris"
+        role:
+          type: string
+          enum: [client, admin]
+          description: Rôle de l'utilisateur
+          example: "client"
+        createdAt:
+          type: string
+          format: date-time
+          description: Date de création du compte
+          example: "2024-01-15T10:30:00"
+
+    Film:
+      type: object
+      properties:
+        id:
+          type: string
+          description: ID unique du véhicule
+          example: "507f1f77bcf86cd799439011"
+        nom:
+          type: string
+          description: Nom du véhicule
+          example: "BMW Série 3"
+        description:
+          type: string
+          description: Description du véhicule
+          example: "Film de luxe avec toutes les options"
+        prix:
+          type: number
+          format: double
+          description: Prix de location par jour
+          example: 89.99
+        image:
+          type: string
+          format: uri
+          description: URL de l'image du véhicule
+          example: "https://example.com/bmw.jpg"
+        createdAt:
+          type: string
+          format: date-time
+          description: Date de création
+          example: "2024-01-15T10:30:00"
+        updatedAt:
+          type: string
+          format: date-time
+          description: Date de dernière mise à jour
+          example: "2024-01-15T10:30:00"
+
+    FilmSummary:
+      type: object
+      description: Version simplifiée du véhicule retournée par GET /api/Films
+      properties:
+        id:
+          type: string
+          example: "507f1f77bcf86cd799439011"
+        nom:
+          type: string
+          example: "BMW Série 3"
+        prix:
+          type: number
+          format: double
+          example: 89.99
+        description:
+          type: string
+          example: "Film de luxe avec toutes les options"
+        image:
+          type: string
+          format: uri
+          example: "https://example.com/bmw.jpg"
+
+    Reservation:
+      type: object
+      properties:
+        id:
+          type: string
+          description: ID unique de la réservation
+          example: "507f1f77bcf86cd799439011"
+        user:
+          $ref: '#/components/schemas/UserDto'
+          description: Utilisateur qui a fait la réservation
+        Film:
+          $ref: '#/components/schemas/Film'
+          description: Véhicule réservé
+        dateDebut:
+          type: string
+          format: date
+          description: Date de début de la réservation
+          example: "2024-06-01"
+        dateFin:
+          type: string
+          format: date
+          description: Date de fin prévue de la réservation
+          example: "2024-06-05"
+        dateRetourReel:
+          type: string
+          format: date
+          nullable: true
+          description: Date de retour réelle (si le véhicule a été retourné)
+          example: "2024-06-05"
+        prixTotal:
+          type: number
+          format: double
+          description: Prix total de la réservation
+          example: 359.96
+        statut:
+          type: string
+          enum: [en_attente, confirmee, annulee, terminee]
+          description: Statut de la réservation
+          default: en_attente
+          example: "en_attente"
+        reduction:
+          type: number
+          format: double
+          default: 0.0
+          description: Réduction appliquée
+          example: 0.0
+        remise:
+          type: number
+          format: double
+          default: 0.0
+          description: Remise appliquée
+          example: 0.0
+        createdAt:
+          type: string
+          format: date-time
+          description: Date de création de la réservation
+          example: "2024-01-15T10:30:00"
+        updatedAt:
+          type: string
+          format: date-time
+          description: Date de dernière mise à jour
+          example: "2024-01-15T10:30:00"
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Message d'erreur
+          example: "Utilisateur non trouvé"
+        code:
+          type: string
+          description: Code d'erreur (optionnel)
+          example: "NOT_FOUND"
+
